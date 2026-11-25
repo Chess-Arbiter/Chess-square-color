@@ -1,4 +1,4 @@
-# Square Color — mobile
+# Square Color
 
 Native Expo (React Native) Square Color game. It runs fully offline — the game logic lives in
 `src/`.
