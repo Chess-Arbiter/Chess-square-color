@@ -1,6 +1,6 @@
 import Storage from 'expo-sqlite/kv-store';
 
-// Synchronous key-value storage, mirroring the web app's localStorage keys.
+// Synchronous key-value storage for settings, streaks and bests.
 export function load(key: string): string | null {
   try {
     return Storage.getItemSync(key);

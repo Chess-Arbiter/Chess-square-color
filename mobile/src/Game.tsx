@@ -17,7 +17,7 @@ import { Square, SquareColor, randomSquare, squareColor, squareName } from './sq
 import { load, save } from './storage';
 import { colors, monospace, radius, shadow } from './theme';
 
-const PRIVACY_URL = 'https://chess-square-color-ten.vercel.app/privacy/';
+const PRIVACY_URL = 'https://chessarbiter.info/privacy/square-color';
 
 // How long an answer stays on screen before the next square.
 const AUTO_NEXT_MS = 700;

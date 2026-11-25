@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-// Same palette as the web app (web/src/theme.css), which follows Chess-clock.
+// Same palette as Chess-clock.
 export const colors = {
   primary: '#1a1146',
   primarySoft: '#ebe8f7',
