@@ -23,6 +23,10 @@
       "eas": {
         "projectId": "db785726-2247-4f19-832e-7e090a06eaa7"
       }
-    }
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-status-bar"
+    ]
   }
 }
