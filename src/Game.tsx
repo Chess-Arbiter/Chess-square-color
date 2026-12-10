@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -13,83 +13,12 @@ import {
 import MiniBoard, { BoardPlaceholder } from './components/MiniBoard';
 import { SegmentButton, Segmented } from './components/Segmented';
 import Stat from './components/Stat';
-import { Square, SquareColor, randomSquare, squareColor, squareName } from './squares';
-import { load, save } from './storage';
+import { Answer, BOARD_MODES, BoardMode, TIMERS, bestKey } from './gameState';
+import { SquareColor, squareColor, squareName } from './squares';
 import { colors, monospace, radius, shadow } from './theme';
+import { useSquareGame } from './useSquareGame';
 
 const PRIVACY_URL = 'https://chessarbiter.info/privacy/square-color';
-
-// How long an answer stays on screen before the next square.
-const AUTO_NEXT_MS = 700;
-const TIMED_CORRECT_NEXT_MS = 250;
-const TIMED_WRONG_NEXT_MS = 900;
-
-// Untimed bests are keyed by board mode ("hidden"), timed ones by mode and seconds ("hidden:60").
-const BESTS_KEY = 'square-color:best-streaks';
-const BOARD_MODE_KEY = 'square-color:board-mode';
-// Current untimed streak per board mode, kept across mode switches and app restarts.
-const STREAKS_KEY = 'square-color:streaks';
-const TIMER_KEY = 'square-color:timer';
-
-type Answer = { guess: SquareColor; correct: boolean } | null;
-
-// What the board shows while the player is still guessing.
-type BoardMode = 'hidden' | 'coords' | 'plain';
-
-const BOARD_MODES: { value: BoardMode; label: string }[] = [
-  { value: 'hidden', label: 'No board' },
-  { value: 'coords', label: 'With notation' },
-  { value: 'plain', label: 'No notation' },
-];
-
-// Challenge length in seconds; 0 means no timer.
-const TIMERS: { value: number; label: string }[] = [
-  { value: 0, label: 'Off' },
-  { value: 30, label: '30s' },
-  { value: 60, label: '1 min' },
-  { value: 120, label: '2 min' },
-];
-
-// "ready": timer waits for the first answer; "over": time ran out, results are shown.
-type RunState = 'ready' | 'running' | 'over';
-
-type Bests = Record<string, number>;
-type Streaks = Record<BoardMode, number>;
-
-function bestKey(mode: BoardMode, timer: number): string {
-  return timer ? `${mode}:${timer}` : mode;
-}
-
-function loadBoardMode(): BoardMode {
-  const saved = load(BOARD_MODE_KEY);
-  return BOARD_MODES.some((m) => m.value === saved) ? (saved as BoardMode) : 'hidden';
-}
-
-function loadTimer(): number {
-  const saved = Number(load(TIMER_KEY));
-  return TIMERS.some((t) => t.value === saved) ? saved : 0;
-}
-
-function loadBests(): Bests {
-  try {
-    const saved = JSON.parse(load(BESTS_KEY) ?? '{}');
-    if (saved && typeof saved === 'object') return saved;
-  } catch {
-    // Corrupted value — start from zero.
-  }
-  return {};
-}
-
-function loadStreaks(): Streaks {
-  const streaks: Streaks = { hidden: 0, coords: 0, plain: 0 };
-  try {
-    const saved = JSON.parse(load(STREAKS_KEY) ?? '{}');
-    for (const { value } of BOARD_MODES) streaks[value] = Number(saved?.[value]) || 0;
-  } catch {
-    // Corrupted value — start from zero.
-  }
-  return streaks;
-}
 
 function useReduceMotion(): boolean {
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -102,60 +31,10 @@ function useReduceMotion(): boolean {
 }
 
 export default function Game() {
-  const [square, setSquare] = useState<Square>(() => randomSquare());
-  const [answer, setAnswer] = useState<Answer>(null);
-  const [correct, setCorrect] = useState(0);
-  const [total, setTotal] = useState(0);
-  const [streaks, setStreaks] = useState(loadStreaks);
-  const [bests, setBests] = useState(loadBests);
-  const [boardMode, setBoardMode] = useState<BoardMode>(loadBoardMode);
-  const [timer, setTimer] = useState(loadTimer);
-  const [runState, setRunState] = useState<RunState>('ready');
-  const [endsAt, setEndsAt] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
-  const [newRecord, setNewRecord] = useState(false);
+  const game = useSquareGame();
+  const { answer, best, bests, boardMode, correct, newRecord, remainingMs, runState, square, streak, timed, timer, total } =
+    game;
   const reduceMotion = useReduceMotion();
-
-  const best = bests[bestKey(boardMode, timer)] ?? 0;
-  const streak = streaks[boardMode];
-  const timed = timer > 0;
-  const remainingMs =
-    runState === 'running' ? Math.max(0, endsAt - now) : runState === 'over' ? 0 : timer * 1000;
-
-  const updateBest = useCallback(
-    (key: string, value: number): boolean => {
-      if (value <= (bests[key] ?? 0)) return false;
-      const updated = { ...bests, [key]: value };
-      setBests(updated);
-      save(BESTS_KEY, JSON.stringify(updated));
-      return true;
-    },
-    [bests]
-  );
-
-  const setStreak = useCallback(
-    (value: number) => {
-      const updated = { ...streaks, [boardMode]: value };
-      setStreaks(updated);
-      save(STREAKS_KEY, JSON.stringify(updated));
-    },
-    [streaks, boardMode]
-  );
-
-  const next = useCallback(() => {
-    setSquare((prev) => randomSquare(prev));
-    setAnswer(null);
-  }, []);
-
-  // Back to a fresh timed session: clears the score and puts the challenge back in "ready".
-  // The saved untimed streaks are left alone.
-  const restart = useCallback(() => {
-    setCorrect(0);
-    setTotal(0);
-    setRunState('ready');
-    setNewRecord(false);
-    next();
-  }, [next]);
 
   // Taps that change the layout below (settings, answers) scroll to the end, so the board and
   // answer buttons are on screen. The scroll is retried when the content size changes, because
@@ -170,74 +49,19 @@ export default function Game() {
 
   const changeBoardMode = (mode: BoardMode) => {
     scrollToEnd();
-    if (mode === boardMode) return;
-    setBoardMode(mode);
-    save(BOARD_MODE_KEY, mode);
-    // Timed bests are per board mode, so switching starts a new challenge. Untimed streaks are
-    // kept per mode, so the new mode simply shows its own saved streak.
-    if (timed) restart();
+    game.setBoardMode(mode);
   };
 
   const changeTimer = (value: number) => {
     scrollToEnd();
-    if (value === timer) return;
-    setTimer(value);
-    save(TIMER_KEY, String(value));
-    restart();
+    game.setTimer(value);
   };
 
   const guess = (color: SquareColor) => {
     if (answer || runState === 'over') return;
-    const isCorrect = squareColor(square) === color;
-
-    if (timed && runState === 'ready') {
-      const start = Date.now();
-      setRunState('running');
-      setEndsAt(start + timer * 1000);
-      setNow(start);
-    }
-
-    setAnswer({ guess: color, correct: isCorrect });
-    setTotal((t) => t + 1);
-    if (isCorrect) setCorrect((c) => c + 1);
-    if (!timed) {
-      const newStreak = isCorrect ? streak + 1 : 0;
-      setStreak(newStreak);
-      updateBest(bestKey(boardMode, 0), newStreak);
-    }
+    game.guess(color);
     scrollToEnd();
   };
-
-  // Time's up: show results and record the score. An effect event, so the interval below always
-  // sees the latest score without restarting.
-  const finishRun = useEffectEvent(() => {
-    setRunState('over');
-    setAnswer(null);
-    setNewRecord(updateBest(bestKey(boardMode, timer), correct));
-  });
-
-  // Tick the countdown while a challenge is running.
-  useEffect(() => {
-    if (runState !== 'running') return;
-    const id = setInterval(() => {
-      const time = Date.now();
-      setNow(time);
-      if (time >= endsAt) finishRun();
-    }, 100);
-    return () => clearInterval(id);
-  }, [runState, endsAt]);
-
-  // Move on automatically: always in a challenge, and after correct answers otherwise.
-  // An untimed wrong answer waits for "Next" so the board can be studied.
-  useEffect(() => {
-    if (!answer || runState === 'over') return;
-    let delay: number;
-    if (timed) delay = answer.correct ? TIMED_CORRECT_NEXT_MS : TIMED_WRONG_NEXT_MS;
-    else if (answer.correct) delay = AUTO_NEXT_MS;
-    else return;
-    const id = setTimeout(next, delay);
-    return () => clearTimeout(id);
-  }, [answer, runState, timed, next]);
 
   // Shake the square name on a wrong answer.
   const [shake] = useState(() => new Animated.Value(0));
@@ -326,7 +150,7 @@ export default function Game() {
             correct in {formatSeconds(timer)} · {total - correct} wrong · {accuracy}% accuracy
           </Text>
           <Text style={styles.resultsBest}>{newRecord ? 'New best!' : `Best: ${best}`}</Text>
-          <PrimaryButton label="Play again" onPress={restart} />
+          <PrimaryButton label="Play again" onPress={game.restart} />
         </View>
       ) : (
         <>
@@ -362,7 +186,7 @@ export default function Game() {
             {answer ? (
               <>
                 <MiniBoard target={square} />
-                {!answer.correct && !timed && <PrimaryButton label="Next" onPress={next} />}
+                {!answer.correct && !timed && <PrimaryButton label="Next" onPress={game.next} />}
               </>
             ) : boardMode === 'hidden' ? (
               <BoardPlaceholder />
@@ -377,13 +201,7 @@ export default function Game() {
         <Pressable
           accessibilityRole="button"
           hitSlop={8}
-          onPress={() => {
-            if (timed) restart();
-            else {
-              setStreak(0);
-              next();
-            }
-          }}
+          onPress={game.restart}
         >
           <Text style={styles.link}>Restart</Text>
         </Pressable>

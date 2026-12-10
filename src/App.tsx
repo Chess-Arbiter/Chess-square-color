@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import Game from './src/Game';
-import { colors } from './src/theme';
+import Game from './Game';
+import { colors } from './theme';
 
 export default function App() {
   return (
