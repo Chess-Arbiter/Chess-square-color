@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
   Linking,
   Pressable,
   ScrollView,
-  type ScrollViewInstance,
   StyleSheet,
   Text,
   View,
@@ -16,6 +15,7 @@ import Stat from './components/Stat';
 import { Answer, BOARD_MODES, BoardMode, TIMERS, bestKey } from './gameState';
 import { SquareColor, squareColor, squareName } from './squares';
 import { colors, monospace, radius, shadow } from './theme';
+import { useScrollToEnd } from './useScrollToEnd';
 import { useSquareGame } from './useSquareGame';
 
 const PRIVACY_URL = 'https://chessarbiter.info/privacy/square-color';
@@ -37,15 +37,8 @@ export default function Game() {
   const reduceMotion = useReduceMotion();
 
   // Taps that change the layout below (settings, answers) scroll to the end, so the board and
-  // answer buttons are on screen. The scroll is retried when the content size changes, because
-  // the new layout may not be measured yet when the tap is handled.
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrollPending = useRef(false);
-  const scrollToEnd = useCallback(() => {
-    scrollPending.current = true;
-    requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: !reduceMotion }));
-    setTimeout(() => (scrollPending.current = false), 500);
-  }, [reduceMotion]);
+  // answer buttons are on screen.
+  const { scrollToEnd, scrollProps } = useScrollToEnd(reduceMotion);
 
   const changeBoardMode = (mode: BoardMode) => {
     scrollToEnd();
@@ -80,14 +73,7 @@ export default function Game() {
   const secondsLeft = Math.ceil(remainingMs / 1000);
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      onContentSizeChange={() => {
-        if (scrollPending.current) scrollRef.current?.scrollToEnd({ animated: !reduceMotion });
-      }}
-    >
+    <ScrollView {...scrollProps} style={styles.scroll} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
           Square Color
