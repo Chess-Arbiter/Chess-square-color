@@ -10,13 +10,13 @@ export type BoardMode = 'hidden' | 'coords' | 'plain';
 
 export const BOARD_MODES: { value: BoardMode; label: string }[] = [
   { value: 'hidden', label: 'No board' },
-  { value: 'coords', label: 'With notation' },
-  { value: 'plain', label: 'No notation' },
+  { value: 'coords', label: 'Board + coords' },
+  { value: 'plain', label: 'Blank board' },
 ];
 
 // Challenge length in seconds; 0 means no timer.
 export const TIMERS: { value: number; label: string }[] = [
-  { value: 0, label: 'Off' },
+  { value: 0, label: 'No timer' },
   { value: 30, label: '30s' },
   { value: 60, label: '1 min' },
   { value: 120, label: '2 min' },

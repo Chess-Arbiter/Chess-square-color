@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, shadow } from '../theme';
 
+// `label` isn't shown (the options explain themselves) but is announced by screen readers.
 export function Segmented({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View style={styles.setting} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.segmented}>{children}</View>
+    <View style={styles.segmented} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      {children}
     </View>
   );
 }
@@ -36,16 +36,8 @@ export function SegmentButton({
 }
 
 const styles = StyleSheet.create({
-  setting: { alignItems: 'center', gap: 6 },
-  label: {
-    fontSize: 12,
-    color: colors.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
   segmented: {
     flexDirection: 'row',
-    alignSelf: 'stretch',
     padding: 4,
     gap: 4,
     borderRadius: 12,
