@@ -283,8 +283,8 @@ const styles = StyleSheet.create({
   resultsBest: { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: 8 },
   prompt: { alignItems: 'center', gap: 12 },
   squareName: {
-    fontSize: 96,
-    lineHeight: 104,
+    fontSize: 72,
+    lineHeight: 80,
     fontWeight: '700',
     fontFamily: monospace,
     color: colors.text,
