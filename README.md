@@ -12,12 +12,13 @@ Native Expo (React Native) Square Color game. It runs fully offline — the game
 | `src/useSquareGame.ts` | Hook around the reducer: persistence, countdown, auto-advance |
 | `src/squares.ts` | Square names and colors (a1 is dark) |
 | `src/storage.ts` | Saved settings, streaks and bests (`expo-sqlite/kv-store`) |
-| `src/components/` | Mini board, segmented controls, stat tiles |
+| `src/components/` | Mini board, segmented controls, stat tiles, restart button |
 | `src/theme.ts` | Colors shared with Chess-clock |
 | `src/__tests__/` | Jest unit tests (`*-test.ts`) |
 
-The only online part is the "Privacy" link, which opens the policy page on
-[chessarbiter.info](https://chessarbiter.info/privacy/square-color).
+The app has no online parts. Its privacy policy lives on
+[chessarbiter.info](https://chessarbiter.info/privacy/square-color) and is linked from the store
+listing, not from inside the app.
 
 ## Run in Expo Go
 

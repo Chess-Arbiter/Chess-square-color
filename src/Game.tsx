@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,14 +10,13 @@ import {
 } from 'react-native';
 import MiniBoard, { BoardPlaceholder } from './components/MiniBoard';
 import { SegmentButton, Segmented } from './components/Segmented';
+import RestartButton from './components/RestartButton';
 import Stat from './components/Stat';
 import { Answer, BOARD_MODES, BoardMode, TIMERS, bestKey } from './gameState';
 import { SquareColor, squareColor, squareName } from './squares';
 import { colors, monospace, radius, shadow } from './theme';
 import { useScrollToEnd } from './useScrollToEnd';
 import { useSquareGame } from './useSquareGame';
-
-const PRIVACY_URL = 'https://chessarbiter.info/privacy/square-color';
 
 function useReduceMotion(): boolean {
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -75,7 +73,13 @@ export default function Game() {
   return (
     <ScrollView {...scrollProps} style={styles.scroll} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+        <Text
+          style={styles.title}
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+        >
           Square Color
         </Text>
         <View style={styles.stats}>
@@ -87,6 +91,7 @@ export default function Game() {
           ) : (
             <Stat label="Streak" value={streak} />
           )}
+          <RestartButton onPress={game.restart} />
         </View>
       </View>
 
@@ -182,19 +187,6 @@ export default function Game() {
           </View>
         </>
       )}
-
-      <View style={styles.footer}>
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={game.restart}
-        >
-          <Text style={styles.link}>Restart</Text>
-        </Pressable>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => Linking.openURL(PRIVACY_URL)}>
-          <Text style={styles.link}>Privacy</Text>
-        </Pressable>
-      </View>
     </ScrollView>
   );
 }
@@ -310,6 +302,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   primaryButtonText: { fontSize: 16, fontWeight: '600', color: colors.light },
-  footer: { flexDirection: 'row', justifyContent: 'center', gap: 24 },
-  link: { fontSize: 16, color: colors.muted, textDecorationLine: 'underline' },
 });
