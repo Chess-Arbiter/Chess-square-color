@@ -12,16 +12,15 @@ export default function Stat({ label, value }: { label: string; value: string | 
 
 const styles = StyleSheet.create({
   stat: {
-    flex: 1,
+    minWidth: 68,
     alignItems: 'center',
-    gap: 2,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
     borderRadius: 12,
     backgroundColor: colors.card,
     boxShadow: shadow,
   },
-  value: { fontSize: 20, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
+  value: { fontSize: 18, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
   label: {
     fontSize: 12,
     color: colors.muted,

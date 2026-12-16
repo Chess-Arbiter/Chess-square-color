@@ -75,21 +75,19 @@ export default function Game() {
   return (
     <ScrollView {...scrollProps} style={styles.scroll} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           Square Color
         </Text>
-        <Text style={styles.subtitle}>Is the square white or black?</Text>
-      </View>
-
-      <View style={styles.stats}>
-        {timed ? (
-          <>
-            <Stat label="Time" value={formatSeconds(secondsLeft)} />
-            <Stat label="Correct" value={correct} />
-          </>
-        ) : (
-          <Stat label="Streak" value={streak} />
-        )}
+        <View style={styles.stats}>
+          {timed ? (
+            <>
+              <Stat label="Time" value={formatSeconds(secondsLeft)} />
+              <Stat label="Correct" value={correct} />
+            </>
+          ) : (
+            <Stat label="Streak" value={streak} />
+          )}
+        </View>
       </View>
 
       <View style={styles.settings}>
@@ -159,7 +157,9 @@ export default function Game() {
                   : `Wrong — ${squareName(square)} is ${actual}.`
                 : timed && runState === 'ready'
                   ? 'The game clock starts with your first answer.'
-                  : ''}
+                  : total === 0
+                    ? 'Is the square white or black?'
+                    : ''}
             </Text>
 
             <View style={styles.choices}>
@@ -253,12 +253,11 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 24,
-    gap: 24,
+    paddingVertical: 12,
+    gap: 16,
   },
-  header: { alignItems: 'center', gap: 4 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.primary },
-  subtitle: { fontSize: 16, color: colors.muted },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  title: { flexShrink: 1, fontSize: 24, fontWeight: '700', color: colors.primary },
   stats: { flexDirection: 'row', gap: 8 },
   settings: { gap: 16 },
   countdown: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' },
